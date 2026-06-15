@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+            background-color: #f9f9f9;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        .error-message {
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        .error-message.show {
+            display: block;
+        }
+        input.invalid, textarea.invalid {
+            border-color: #dc3545;
+            background-color: #fff5f5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Welcome - Submit Your Details</h1>
+        <form id="myForm">
+            <div class="form-group">
+                <label for="name">Name:</label>
+                <input type="text" id="name" name="name" required>
+                <div class="error-message" id="nameError"></div>
+            </div>
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+                <div class="error-message" id="emailError"></div>
+            </div>
+            <div class="form-group">
+                <label for="message">Message:</label>
+                <textarea id="message" name="message" rows="4" required></textarea>
+                <div class="error-message" id="messageError"></div>
+            </div>
+            <button type="submit">Submit</button>
+        </form>
+        <div class="message" id="successMessage">
+            ✓ Submitted successfully!
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('myForm');
+        const successMessage = document.getElementById('successMessage');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const messageInput = document.getElementById('message');
+
+        // Validation functions
+        function validateName(name) {
+            if (name.trim() === '') {
+                return 'Name is required';
+            }
+            if (name.trim().length < 3) {
+                return 'Name must be at least 3 characters long';
+            }
+            return '';
+        }
+
+        function validateEmail(email) {
+            if (email.trim() === '') {
+                return 'Email is required';
+            }
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                return 'Please enter a valid email address';
+            }
+            return '';
+        }
+
+        function validateMessage(message) {
+            if (message.trim() === '') {
+                return 'Message is required';
+            }
+            if (message.trim().length <= 5) {
+                return 'Message must be at least 6 characters long';
+            }
+            return '';
+        }
+
+        // Show/hide error messages
+        function showError(input, errorElement, errorMessage) {
+            if (errorMessage) {
+                input.classList.add('invalid');
+                errorElement.textContent = errorMessage;
+                errorElement.classList.add('show');
+                return false;
+            } else {
+                input.classList.remove('invalid');
+                errorElement.textContent = '';
+                errorElement.classList.remove('show');
+                return true;
+            }
+        }
+
+        // Real-time validation
+        nameInput.addEventListener('blur', function() {
+            const error = validateName(this.value);
+            showError(this, document.getElementById('nameError'), error);
+        });
+
+        emailInput.addEventListener('blur', function() {
+            const error = validateEmail(this.value);
+            showError(this, document.getElementById('emailError'), error);
+        });
+
+        messageInput.addEventListener('blur', function() {
+            const error = validateMessage(this.value);
+            showError(this, document.getElementById('messageError'), error);
+        });
+
+        // Form submission with validation
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            // Validate all fields
+            const nameError = validateName(nameInput.value);
+            const emailError = validateEmail(emailInput.value);
+            const messageError = validateMessage(messageInput.value);
+
+            const isNameValid = showError(nameInput, document.getElementById('nameError'), nameError);
+            const isEmailValid = showError(emailInput, document.getElementById('emailError'), emailError);
+            const isMessageValid = showError(messageInput, document.getElementById('messageError'), messageError);
+
+            // If all fields are valid, show success and reset form
+            if (isNameValid && isEmailValid && isMessageValid) {
+                successMessage.classList.add('success');
+                form.reset();
+                
+                // Clear invalid states
+                nameInput.classList.remove('invalid');
+                emailInput.classList.remove('invalid');
+                messageInput.classList.remove('invalid');
+                document.getElementById('nameError').classList.remove('show');
+                document.getElementById('emailError').classList.remove('show');
+                document.getElementById('messageError').classList.remove('show');
+                
+                // Hide success message after 3 seconds
+                setTimeout(function() {
+                    successMessage.classList.remove('success');
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
